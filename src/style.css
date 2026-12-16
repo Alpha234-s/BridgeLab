@@ -306,6 +306,69 @@ summary {
   font-size: 15px;
   font-weight: 600;
 }
+.guide {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #f2f5ee;
+  line-height: 1.65;
+}
+.guide h3 {
+  font-size: 16px;
+  margin: 18px 0 4px;
+}
+.guide p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: #304e43;
+}
+.rank-order,
+.suit-list,
+.example-cards {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.rank-order {
+  font: bold 16px Georgia, serif;
+}
+.suit-list,
+.trick-example {
+  font-size: 14px;
+}
+.suit-list b {
+  font-size: 20px;
+}
+.trick-example {
+  max-width: 380px;
+  background: #fffef9;
+  border-radius: 8px;
+  padding: 10px;
+}
+.trick-example button {
+  padding: 6px;
+}
+.example-cards {
+  margin: 8px 0;
+}
+.example-cards span {
+  flex: 1;
+  text-align: center;
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+.example-cards b {
+  display: block;
+  font-size: 20px;
+}
+.example-cards .won {
+  background: #ffedbc;
+  border-color: #af8034;
+}
 [role="alert"] {
   background: #ffe1bd;
   color: #7b3202;

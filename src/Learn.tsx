@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { type Game, type Book, type Nav, fresh, type Progress } from "./model";
 import { seats, label, reason, step, winner, trump } from "./rules";
 import { Table, BidBox, System } from "./Table";
+import { RulesGuide } from "./RulesGuide";
 import {
   topics,
   chapters,
@@ -66,6 +67,7 @@ function Directory({ book, nav, games }: Props) {
         先看示范，再在牌桌上练。每个要点连续独立答对 3
         道不同牌例即可掌握。已有基础可以直接测验。
       </p>
+      <RulesGuide />
       <button
         className="primary item"
         onClick={() => enter(topics[book.lesson])}
@@ -257,6 +259,19 @@ function Exercise({ book, nav }: Props) {
           {p.mastered ? "已掌握" : p.streak + " / 3"}
         </small>
         <h2>{title}</h2>
+        <RulesGuide
+          key={"guide-" + id + "-" + p.index}
+          onRead={
+            !guided && !p.hinted && !p.passed
+              ? () =>
+                  update({
+                    hinted: true,
+                    streak: 0,
+                    feedback: "这题看过规则，算作练习。下一题可独立尝试。",
+                  })
+              : undefined
+          }
+        />
         {showTip && !p.feedback && <p>{tip}</p>}
         {demo && (
           <>

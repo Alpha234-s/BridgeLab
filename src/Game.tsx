@@ -13,7 +13,9 @@ import {
   vulText,
   side,
   legal,
+  target,
 } from "./rules";
+import { RulesGuide } from "./RulesGuide";
 import { adviceText, advise, decide, values } from "./bot";
 import { Table, BidBox, Calls, System } from "./Table";
 import { analysis } from "./review";
@@ -40,7 +42,16 @@ export function Settlement({ s }: { s: State }) {
             : "宕 " + -delta + " 墩"}
       </h2>
       <p>
-        {seats[c.d]}家做庄 · {vulText[s.vul]} · 实得 {s.wins[side(c.d)]} 墩
+        {seats[c.d]}家做庄 · {vulText[s.vul]} · 目标 {target(c.bid)} 墩 · 实得{" "}
+        {s.wins[side(c.d)]} 墩
+      </p>
+      <p>
+        <b>{ns > 0 ? "南北方赢" : "东西方赢"}</b>。
+        {delta < 0
+          ? "庄家方还差 " + -delta + " 墩，防守方得分。"
+          : "庄家方" +
+            (delta ? "多赢了 " + delta + " 墩" : "刚好达到目标") +
+            "，完成定约。"}
       </p>
       {Object.entries(items).map(([k, v]) => (
         <div className="line" key={k}>
@@ -373,6 +384,7 @@ export function Match({
             <Calls s={s} />
           </details>
         )}
+        <RulesGuide />
         <System />
       </aside>
     </div>

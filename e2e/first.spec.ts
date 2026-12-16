@@ -49,3 +49,15 @@ test("换花色、换位置、缺门和补习", async ({ page }) => {
   await pick("♦Q");
   await expect(page.locator("aside small")).toContainText("0 / 3");
 });
+
+test("独立练习查规则按提示处理，查阅不改变题目", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("学习桥牌").click();
+  await page.getByRole("button", { name: "♠Q" }).click();
+  await page.getByRole("button", { name: "换牌验证" }).click();
+  await page.getByText(/展开算提示/).click();
+  await expect(page.getByRole("status")).toContainText("这题看过规则");
+  await page.locator(".guide summary").click();
+  await page.getByRole("button", { name: "♥Q" }).click();
+  await expect(page.locator("aside small")).toContainText("0 / 3");
+});

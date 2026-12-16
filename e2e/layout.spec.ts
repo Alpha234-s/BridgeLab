@@ -29,6 +29,31 @@ for (const [width, height] of [
     await snap("home");
     await page.getByText("学习桥牌").tap();
     await snap("lesson");
+    const guide = page.locator(".guide");
+    await guide.locator("summary").tap();
+    await expect(guide.locator(".rank-order b")).toHaveText([
+      "A",
+      "K",
+      "Q",
+      "J",
+      "10",
+      "9",
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+    ]);
+    await expect(guide).toContainText("北家用 ♣K 赢墩");
+    await guide.getByRole("button", { name: "红心为将" }).tap();
+    await expect(guide).toContainText("东家用 ♥2 赢墩");
+    await snap("guide");
+    await guide.getByRole("button", { name: "收起规则" }).tap();
+    await expect(guide.locator("summary")).toBeFocused();
+    await expect(guide.locator(".example-cards")).toBeHidden();
+    await expect(page.locator(".south button")).toHaveCount(3);
     await page.getByRole("button", { name: "♠Q" }).press("Enter");
     await expect(page.getByRole("status")).toContainText("赢墩");
     const s = await load(page, 7, "标准", exam(7).actions);

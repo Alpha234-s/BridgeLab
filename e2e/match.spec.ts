@@ -5,6 +5,8 @@ test("从竞叫到做庄、结算和分支", async ({ page }) => {
   await pick(page, "快速出牌");
   const t = await finish(page, s);
   expect(t.contract?.d).toBe(2);
+  await expect(page.getByText("南北方赢")).toBeVisible();
+  await expect(page.getByText(/目标 10 墩 · 实得 10 墩/)).toBeVisible();
   await pick(page, "复盘本副");
   await pick(page, "上个决策");
   await pick(page, "上个决策");
@@ -53,6 +55,8 @@ test("完整防守", async ({ page }) => {
   await pick(page, "快速出牌");
   const t = await finish(page, s);
   expect(t.contract?.d).toBe(3);
+  await expect(page.getByText("东西方赢")).toBeVisible();
+  await expect(page.getByText(/庄家方多赢了 3 墩/)).toBeVisible();
 });
 test("超时降级，悔牌取消过期响应", async ({ page }) => {
   await page.addInitScript(() =>
