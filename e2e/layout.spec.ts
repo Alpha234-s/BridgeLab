@@ -29,8 +29,29 @@ for (const [width, height] of [
     await snap("home");
     await page.getByText("学习桥牌").tap();
     await snap("lesson");
-    const guide = page.locator(".guide");
-    await guide.locator("summary").tap();
+    const trigger = page.getByRole("button", { name: "新手规则" });
+    const guide = page.getByRole("dialog", { name: "新手规则" });
+    const body = guide.getByRole("region", { name: "规则正文" });
+    const close = guide.getByRole("button", { name: "收起规则" });
+    const before = await page.evaluate(() => window.scrollY);
+    await trigger.tap();
+    await expect(guide).toBeVisible();
+    await expect(body.locator("p").first()).toHaveCSS("font-size", "18px");
+    expect(
+      await body.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth && el.scrollHeight > el.clientHeight,
+      ),
+    ).toBe(true);
+    await snap("guide-top");
+    const top = await close.boundingBox();
+    await body.press("End");
+    await expect
+      .poll(() => body.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    await expect(guide.getByText("整副牌怎么算赢？")).toBeInViewport();
+    expect(await close.boundingBox()).toEqual(top);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
     await expect(guide.locator(".rank-order b")).toHaveText([
       "A",
       "K",
@@ -50,9 +71,10 @@ for (const [width, height] of [
     await guide.getByRole("button", { name: "红心为将" }).tap();
     await expect(guide).toContainText("东家用 ♥2 赢墩");
     await snap("guide");
-    await guide.getByRole("button", { name: "收起规则" }).tap();
-    await expect(guide.locator("summary")).toBeFocused();
-    await expect(guide.locator(".example-cards")).toBeHidden();
+    await close.tap();
+    await expect(trigger).toBeFocused();
+    await expect(guide).toBeHidden();
+    await expect(page.locator(".example-cards")).toBeHidden();
     await expect(page.locator(".south button")).toHaveCount(3);
     await page.getByRole("button", { name: "♠Q" }).press("Enter");
     await expect(page.getByRole("status")).toContainText("赢墩");

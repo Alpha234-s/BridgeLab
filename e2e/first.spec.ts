@@ -56,8 +56,10 @@ test("独立练习查规则按提示处理，查阅不改变题目", async ({ pa
   await page.getByRole("button", { name: "♠Q" }).click();
   await page.getByRole("button", { name: "换牌验证" }).click();
   await page.getByText(/展开算提示/).click();
+  await expect(page.getByRole("dialog", { name: "新手规则" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("status")).toContainText("这题看过规则");
-  await page.locator(".guide summary").click();
+  await expect(page.getByRole("button", { name: "新手规则" })).toBeFocused();
   await page.getByRole("button", { name: "♥Q" }).click();
   await expect(page.locator("aside small")).toContainText("0 / 3");
 });

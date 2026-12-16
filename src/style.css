@@ -306,21 +306,80 @@ summary {
   font-size: 15px;
   font-weight: 600;
 }
-.guide {
-  margin: 12px 0;
-  padding: 12px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
+.guide-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
   background: #f2f5ee;
-  line-height: 1.65;
+  font-weight: 600;
+}
+html:has(.guide[open]) {
+  overflow: hidden;
+}
+.guide {
+  --inset: clamp(18px, 5vw, 32px);
+  width: min(620px, 94vw);
+  max-width: none;
+  max-height: min(82dvh, 780px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #fffef9;
+  color: #163b32;
+  box-shadow: 0 20px 70px #08251e38;
+  overflow: hidden;
+}
+.guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+.guide::backdrop {
+  background: #062a23a6;
+}
+.guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px var(--inset);
+  border-bottom: 1px solid var(--edge);
+}
+.guide-head h2 {
+  margin: 0;
+  font: bold 24px "Microsoft YaHei", sans-serif;
+}
+.guide-head button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: #edf3ec;
+}
+.guide-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px var(--inset) 28px;
+  font-size: 18px;
+  line-height: 1.8;
+  scrollbar-color: #8da99e transparent;
+}
+.guide-body:focus-visible {
+  outline: 2px solid #d68426;
+  outline-offset: -3px;
 }
 .guide h3 {
-  font-size: 16px;
-  margin: 18px 0 4px;
+  font-size: 21px;
+  margin: 24px 0 6px;
 }
 .guide p {
-  margin: 6px 0;
-  font-size: 14px;
+  margin: 8px 0;
+  font-size: inherit;
+  line-height: inherit;
   color: #304e43;
 }
 .rank-order,
@@ -333,20 +392,18 @@ summary {
   flex-wrap: wrap;
 }
 .rank-order {
-  font: bold 16px Georgia, serif;
-}
-.suit-list,
-.trick-example {
-  font-size: 14px;
+  font: bold clamp(19px, 5vw, 24px) Georgia, serif;
+  padding: 12px 0;
+  color: var(--pine);
 }
 .suit-list b {
-  font-size: 20px;
+  font-size: 23px;
 }
 .trick-example {
-  max-width: 380px;
-  background: #fffef9;
-  border-radius: 8px;
-  padding: 10px;
+  background: #f2f5ee;
+  border-radius: 14px;
+  margin-top: 16px;
+  padding: clamp(12px, 3vw, 20px);
 }
 .trick-example button {
   padding: 6px;
@@ -360,6 +417,7 @@ summary {
   padding: 4px;
   border: 1px solid var(--edge);
   border-radius: 6px;
+  background: #fffef9;
 }
 .example-cards b {
   display: block;
