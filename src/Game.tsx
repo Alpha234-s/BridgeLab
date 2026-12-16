@@ -1,8 +1,10 @@
 import {useEffect,useMemo,useState} from "react"
 import {type Game,type Nav,historyOf,human,role} from "./model"
-import {type State,controller,visible,step,reason,label,seats,result,contractName,vulText,side} from "./rules"
+import {type State,controller,visible,step,reason,label,seats,result,contractName,vulText,side,legal} from "./rules"
 import {adviceText,advise,decide} from "./bot"
 import {Table,BidBox,Calls,System} from "./Table"
+import {analysis} from "./review"
+import {at} from "./course"
 export const signed=(n:number)=>n>0?"+"+n:String(n)
 export function Settlement({s}:{s:State}){
  const {contract:c}=s
@@ -16,6 +18,10 @@ export function Settlement({s}:{s:State}){
 export function Match({g,nav,review,cursor}:{g:Game,nav:Nav,review:boolean,cursor:number}){
  const states=useMemo(()=>historyOf(g),[g])
  const end=states.length-1,pos=review?cursor:end,s=states[pos]
+ const [full,reveal]=useState(false)
+ const points=useMemo(()=>review?analysis(g,states):[],[review,g,states])
+ const point=points.find(x=>x.i===pos)
+ const nextPoint=points.find(x=>x.i>pos)
  const [msg,say]=useState(""),[fast,speed]=useState(false),[warning,warn]=useState("")
  const practice=g.mode==="练习"||g.mode==="分支"
  const mine=human(s),done=s.phase==="done"
@@ -48,7 +54,8 @@ export function Match({g,nav,review,cursor}:{g:Game,nav:Nav,review:boolean,curso
  warn("机器人响应异常或超时，已降级为本地策略。")
  a=decide(view).a
  }
- performance.measure("ai",{start:begin})
+ const complex=view.contract&&controller(view)===view.contract.d&&legal(view).length>=4
+ performance.measure(complex?"ai-multi":"ai",{start:begin})
  const delay=fast?0:s.trick.length===0&&s.plays.length?950:480
  display=window.setTimeout(()=>commit(a),delay)
  }
@@ -57,21 +64,28 @@ export function Match({g,nav,review,cursor}:{g:Game,nav:Nav,review:boolean,curso
  worker=new Worker(new URL("./worker.ts",import.meta.url),{type:"module"})
  worker.onmessage=({data})=>{if(data.id===id&&data.version===version)receive(data.a)}
  worker.onerror=()=>receive()
- worker.postMessage({id,version,view})
+ worker.postMessage({id,version,view:{...view,n:0}})
  }catch{receive()}
  return ()=>{finished=true;worker?.terminate();clearTimeout(timer);clearTimeout(display)}
  },[g,review,fast])
- const prior=states.findLastIndex((x,i)=>i<pos&&i>=(g.fork??0)&&human(x))
+ const prior=states.findLastIndex((x,i)=>i<pos&&(review||i>=(g.fork??0))&&human(x))
  const jump=(cursor:number)=>nav({page:"review",cursor})
  function fork(){
  const branch={...g,id:crypto.randomUUID(),time:Date.now(),origin:g.id,fork:pos,mode:"分支" as const,actions:g.actions.slice(0,pos),done:false,paused:false,version:0}
  nav({page:"table",active:branch.id},branch)
  }
- return <div className="desk"><Table s={s} act={!review&&mine?commit:undefined}/>
- <aside><small>{review?"原局回放":g.mode+"模式"}　·　{role(s)}</small>
+ return <div className="desk"><div>{full&&<div className="notice">全牌分析 · 赛后可见，不能据此判断当时的选择</div>}<Table s={s} full={full} act={!review&&mine?commit:undefined}/>
+ {full&&<aside><h3>初始四手牌</h3>{g.initial.hands.map((h,p)=><p key={p}>{seats[p]}　{h.map(label).join(" ")}</p>)}</aside>}</div>
+ <aside><small>{review?g.mode+"回放":g.mode+"模式"}　·　{role(s)}</small>
  {review?<><h2>第 {pos} / {end} 步</h2>
+ <input type="range" aria-label="回放步骤" min={0} max={end} value={pos} onChange={e=>jump(+e.target.value)}/>
  <div className="row"><button disabled={!pos} onClick={()=>jump(pos-1)}>上一步</button><button disabled={pos===end} onClick={()=>jump(pos+1)}>下一步</button></div>
- <button disabled={prior<0} onClick={()=>jump(prior)}>上个决策</button>
+ <div className="row"><button disabled={prior<0} onClick={()=>jump(prior)}>上个决策</button><button disabled={!nextPoint} onClick={()=>jump(nextPoint!.i)}>下个决策</button></div>
+ <button aria-pressed={full} onClick={()=>reveal(!full)}>{full?"返回当时视角":"切换全牌分析"}</button>
+ {pos>0&&<p>刚才 · {seats[states[pos-1].turn]}家 {label(g.actions[pos-1])}</p>}
+ {point&&<><h3>当时的选择 · {label(point.action)}</h3><p>{point.text}</p>
+ <button onClick={()=>nav({page:"lesson",lesson:at(point.lesson)})}>练习 · {point.lesson}</button></>}
+ {points.length>0&&<details><summary>决策目录 · {points.length} 次</summary>{points.map(x=><button className="item" key={x.i} onClick={()=>jump(x.i)}>第 {x.i+1} 步 · {label(x.action)}{x.match===false?" · 偏离约定":""}</button>)}</details>}
  {mine&&<button className="primary" onClick={fork}>从这里重打</button>}</>:!done&&<>
  <h2>{mine?s.phase==="bid"?"请选择叫品":s.turn===2?"轮到你出牌":"请为明手出牌":seats[s.turn]+"家思考中"}</h2>
  {mine&&s.phase==="bid"&&<BidBox key={pos} act={commit}/>}
@@ -82,7 +96,7 @@ export function Match({g,nav,review,cursor}:{g:Game,nav:Nav,review:boolean,curso
  {!g.paused&&<button aria-pressed={fast} onClick={()=>speed(!fast)}>{fast?"恢复常速":s.contract?.d===0?"快速看完":"快速出牌"}</button>}
  </>}
  {done&&<><Settlement s={s}/>{!review&&<button className="primary" onClick={()=>jump(end)}>复盘本副</button>}</>}
- {g.origin&&<button onClick={()=>nav({page:"review",active:g.origin!,cursor:g.fork!})}>返回原局</button>}
+ {g.origin&&<><p>分支不计入统计。一次结果不足以判断策略优劣。</p><button onClick={()=>nav({page:"review",active:g.origin!,cursor:g.fork!})}>返回原局</button></>}
  {s.contract&&<details><summary>竞叫过程</summary><Calls s={s}/></details>}
  <System/></aside></div>
 }

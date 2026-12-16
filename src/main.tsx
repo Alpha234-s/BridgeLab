@@ -1,9 +1,10 @@
 import {useRef,useState} from "react"
 import {createRoot} from "react-dom/client"
 import {ArrowRight,ArrowLeft,BookOpen,Spade,HardDrive,Club} from "lucide-react"
-import {db,save} from "./store"; import {empty,game,historyOf,role,type Book,type Game,type Nav} from "./model"
+import {db,save,recover} from "./store"; import {empty,game,historyOf,role,type Book,type Game,type Nav} from "./model"
 import {Match,signed} from "./Game"
 import {Learn} from "./Learn"
+import {Stats} from "./Stats"
 import {result} from "./rules"
 import "./style.css"
 function Home({nav,book}:{nav:Nav,book:Book}){
@@ -24,6 +25,7 @@ function Lobby({games,nav}:{games:Game[],nav:Nav}){
  }
  return <section className="directory"><h1>开始对战</h1><p>你坐南家，北家是搭档。其余座位由本地基础机器人控制。</p>
  <div className="gate">{(["练习","标准"] as const).map(m=><button key={m} onClick={()=>begin(m)}><span><strong>{m}模式</strong><small>{m==="练习"?"含提示与悔牌":"独立完成，计入统计"}</small></span><ArrowRight/></button>)}</div>
+ <Stats games={games}/>
  <h2>续局与历史</h2>
  {!games.length&&<p>暂无对局</p>}
  {games.map(g=>{const s=historyOf(g).at(-1)!
@@ -51,6 +53,7 @@ async function boot(){
  const root=createRoot(document.getElementById("root")!)
  try{
  const d=await db
+ await recover()
  const [book,games]=await Promise.all([d.get("book",1),d.getAll("games")])
  root.render(<App initial={book??empty} records={games.sort((a,b)=>b.time-a.time)} failed={false}/>)
  }catch{root.render(<App initial={empty} records={[]} failed/>)}

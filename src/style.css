@@ -16,7 +16,7 @@ header small,small{color:var(--muted);font-size:14px}
 .brand{font: bold 27px Georgia;letter-spacing:-1px}
 .brand svg{width:28px;height:30px}
 .home{text-align:center;padding:clamp(52px,12vh,140px) 0 44px}
-.art{height:clamp(142px,22vh,235px);position:relative;isolation:isolate;margin-bottom:24px;pointer-events:none}
+.art{height:clamp(142px,22vh,235px);position:relative;isolation:isolate;margin-bottom:45px;pointer-events:none}
 .ace{position:absolute;bottom:10%;left:50%;height:90%;aspect-ratio:.69;background:#fffefa;border:1px solid #c5bfaa;border-radius:9%;box-shadow:0 6px 12px #3029121c,inset 0 0 0 4px #fffcf4;transform-origin:50% 115%;display:grid;place-items:center;font: bold clamp(16px,2.5vh,26px)/.92 Georgia;transform:translateX(-50%) rotate(var(--r)) translateY(var(--y,0))}
 .ace span{position:absolute;left:9%;top:6%}
 .ace span:last-child{top:auto;left:auto;bottom:6%;right:9%;transform:rotate(180deg)}
@@ -69,6 +69,12 @@ summary{font-size:15px;font-weight:600}
 .hand{display:flex;justify-content:center;align-items:end;min-height:24px}
 .hand .paper{font-size:clamp(18px,4.4cqw,28px);height:clamp(80px,21cqw,123px);width:min(13cqw,86px);flex:none}
 .hand .paper+.paper{margin-left:calc(-1 * min(13cqw,86px) + min(7.15cqw,54px))}
+.hand.spaced .paper+.paper{margin-left:6px}
+.hand.spaced .paper{width:min(16cqw,86px)}
+.dummy .hand.spaced .paper{width:min(13cqw,47px)}
+.played{justify-content:center;align-items:center;padding:0}
+.hand.spaced .paper{justify-content:center;align-items:center;padding:0}
+.south .hand.spaced .paper{font-size:clamp(22px,6cqw,32px)}
 .hand button:enabled:hover,.hand button:focus-visible,.hand button.mark{transform:translateY(-9px);box-shadow:0 0 0 2px #e6c371}
 .dummy{font-size:13px;margin:9px 0 0}.dummy .hand{margin-top:8px}.dummy .paper{height:66px;font-size:19px}
 .revealed{font-size:14px;line-height:1.7}
@@ -101,3 +107,11 @@ header{height:61px}.brand{font-size:22px}.brand svg{width:22px}header small{font
 aside p{font-size:14px;margin:8px 0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.stats{padding:20px 0;border-bottom:1px solid var(--edge)}
+select{padding:8px;border-radius:8px;font:inherit;color:inherit}
+input[type=range]{accent-color:var(--pine);width:100%}
+.notice{padding:12px;background:#f8eac6;border-radius:12px;margin-bottom:10px}
+.desk>div{min-width:0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+

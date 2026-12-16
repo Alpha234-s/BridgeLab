@@ -70,3 +70,32 @@ test("超时降级，悔牌取消过期响应", async ({ page }) => {
   await page.waitForTimeout(2100);
   await expect(page.locator(".calls span")).toHaveCount(2);
 });
+
+test("完成分支后原局、可见信息和正式统计保持独立",async({page})=>{
+ const s=await load(page,4)
+ await pick(page,"快速出牌")
+ const t=await finish(page,s)
+ const original=t.calls.concat(t.plays.map(x=>x.c))
+ await pick(page,"复盘本副")
+ await pick(page,"上个决策")
+ await expect(page.locator(".revealed")).toHaveCount(0)
+ await pick(page,"切换全牌分析")
+ await expect(page.locator(".revealed")).toHaveCount(3)
+ await pick(page,"返回当时视角")
+ await pick(page,"从这里重打")
+ await page.locator(".hand button").first().click()
+ await expect(page.getByText("复盘本副")).toBeVisible()
+ await pick(page,"返回原局")
+ await pick(page,"对战大厅")
+ await page.getByText("正式统计 · 1 副").click()
+ await expect(page.getByText("样本 1 副")).toBeVisible()
+ const log=await page.evaluate(()=>new Promise<string[]>(resolve=>{
+ const open=indexedDB.open("bridgelab")
+ open.onsuccess=()=>{
+ const get=open.result.transaction("games").objectStore("games").get("4")
+ get.onsuccess=()=>resolve(get.result.actions)
+ }
+ }))
+ expect(log).toEqual(original)
+})
+
