@@ -1,0 +1,31 @@
+{
+  "name": "bridgelab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests",
+    "simulate": "tsx scripts/simulate.ts",
+    "e2e": "playwright test",
+    "accept": "npm run test && npm run build && npm run e2e && npm run simulate -- 1 100000"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
