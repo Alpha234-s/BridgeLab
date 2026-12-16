@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   type State,
-  type Play,
   seats,
   label,
   contractName,
@@ -31,7 +30,7 @@ function Hand({
   mark?: string;
 }) {
   return (
-    <div className="hand">
+    <div className={h.length <= 5 ? "hand spaced" : "hand"}>
       {h.map((c) =>
         act ? (
           <button
@@ -73,23 +72,22 @@ export function Table({
   act,
   full = false,
   mark,
-  show,
-  trickNo,
+  quiz,
   selectSeat,
 }: {
   s: State;
   act?: (a: string) => void;
   full?: boolean;
   mark?: string;
-  show?: Play[];
-  trickNo?: number;
+  quiz?: string;
   selectSeat?: (p: number) => void;
 }) {
   const { contract: c, turn: p } = s,
     view = full ? s : visible(s, 2);
   const last = !s.trick.length && s.plays.length > 0;
-  const trick = show ?? (last ? s.plays.slice(-4) : s.trick);
-  const num = trickNo ?? Math.min(13, s.wins[0] + s.wins[1] + 1);
+  const trick = last ? s.plays.slice(-4) : s.trick;
+  const num = Math.min(13, s.wins[0] + s.wins[1] + 1);
+  const askAuction = quiz === "定约" || quiz === "庄家";
   const dummy = c && partner(c.d);
   const other = view.hands.findIndex((h, i) => i !== 2 && h.length > 0);
   const hand = (i: number) => (
@@ -117,14 +115,14 @@ export function Table({
           第 {s.n} 副 · {vulText[s.vul]}
         </span>
         <strong>
-          {selectSeat
+          {askAuction || selectSeat
             ? seats[s.dealer] + "发牌"
             : c
               ? contractName(c) +
                 " · " +
                 seats[c.d] +
-                "庄 · 目标 " +
-                target(c.bid)
+                "庄" +
+                (quiz === "目标墩数" ? "" : " · 目标 " + target(c.bid))
               : seats[s.dealer] + "发牌"}
         </strong>
         <span>
@@ -133,7 +131,7 @@ export function Table({
       </div>
       {other >= 0 && !full && (
         <div className="dummy">
-          {selectSeat ? "公开手牌" : seat(other)}
+          {selectSeat ? "公开手牌" : other === 0 ? "" : seat(other)}
           {hand(other)}
         </div>
       )}
@@ -157,11 +155,11 @@ export function Table({
             </button>
           ) : (
             <span className={cl} key={i}>
-              {seat(i)}
+              {askAuction ? seats[i] : seat(i)}
             </span>
           );
         })}
-        {c ? (
+        {c && !askAuction ? (
           <div className="center">
             {trick.map((x) => (
               <span className={"played paper p" + x.p} key={x.c}>
@@ -179,12 +177,14 @@ export function Table({
       <div className="turn" aria-live="polite">
         {selectSeat ? (
           "点选座位"
+        ) : askAuction ? (
+          "查看竞叫记录"
         ) : s.phase === "done" ? (
           "本副结束"
         ) : c ? (
           <>
-            {last && !show ? "上墩 " + seats[p] + "赢 · " : ""}第 {num} 墩 ·{" "}
-            {seats[p]}家{!s.trick.length ? "领出" : "出牌"}
+            {last ? "上墩 " + seats[p] + "赢 · " : ""}第 {num} 墩 · {seats[p]}家
+            {!s.trick.length ? "领出" : "出牌"}
             {human(s) && p !== 2 ? "（你控制）" : ""}
           </>
         ) : (
@@ -236,10 +236,18 @@ export function BidBox({ act }: { act: (a: string) => void }) {
     </div>
   );
 }
-export function System() {
+export function System({ onRead }: { onRead?: () => void }) {
   return (
-    <details>
+    <details
+      onToggle={(e) => {
+        if (e.currentTarget.open) onRead?.();
+      }}
+    >
       <summary>公开体系卡 · {card.version}</summary>
+      <p>
+        从发牌人起顺时针叫牌。阶数从 1 到 7，同阶依次升高为 ♣、♦、♥、♠、NT。♥ 和
+        ♠ 是高花。有人叫出阶数后，连续三家不叫结束竞叫。
+      </p>
       <p>A、K、Q、J 各计 4、3、2、1 点。均型为 {card.balanced.join("、")}。</p>
       {Object.entries(card.rules).map(([k, v]) => (
         <p key={k}>

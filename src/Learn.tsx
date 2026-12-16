@@ -48,7 +48,12 @@ function Directory({ book, nav, games }: Props) {
       },
     });
   }
-  function launch(n: number) {
+  function launch(n: number, guided = false) {
+    if (guided) {
+      const g = { ...exam(n), mode: "练习" as const };
+      nav({ page: "table", active: g.id }, g);
+      return;
+    }
     const g =
       games.find((x) => x.mode === "考核" && !x.done && x.initial.n === n) ??
       exam(n);
@@ -89,6 +94,10 @@ function Directory({ book, nav, games }: Props) {
                 先在练习模式走完一副，再从固定竞叫的首攻开始考核。做庄时控制南北，防守时只打南家。每副独立完成
                 13 墩。
               </p>
+              <div className="row">
+                <button onClick={() => launch(4, true)}>引导做庄</button>
+                <button onClick={() => launch(7, true)}>引导防守</button>
+              </div>
               {[4, 3, 5, 7].map((n) => (
                 <button className="item" key={n} onClick={() => launch(n)}>
                   第 {n} 副 · {n === 4 || n === 5 ? "做庄" : "防守"}
@@ -230,6 +239,7 @@ function Exercise({ book, nav }: Props) {
     <div className="desk lesson">
       <Table
         s={shown}
+        quiz={name}
         act={!locked && kind === "play" ? answerNow : undefined}
         selectSeat={
           kind === "seat"
@@ -243,7 +253,7 @@ function Exercise({ book, nav }: Props) {
       <aside>
         <small>
           {id === 0 ? "第一课" : name} ·{" "}
-          {demo ? "一步示范" : guided ? "引导操作" : "独立尝试"}　
+          {demo ? "一步示范" : guided || p.hinted ? "引导操作" : "独立尝试"}　
           {p.mastered ? "已掌握" : p.streak + " / 3"}
         </small>
         <h2>{title}</h2>
@@ -341,7 +351,19 @@ function Exercise({ book, nav }: Props) {
               ))}
           </details>
         )}
-        {kind === "bid" && <System />}
+        {kind === "bid" && (
+          <System
+            key={"system-"+id+"-"+p.index}
+            onRead={() => {
+              if (!p.passed && !guided)
+                update({
+                  hinted: true,
+                  streak: 0,
+                  feedback: "查看体系卡的题不计入独立通过。",
+                });
+            }}
+          />
+        )}
       </aside>
     </div>
   );

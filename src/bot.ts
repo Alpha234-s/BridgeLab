@@ -139,7 +139,11 @@ export function advise(s: State) {
     open === "1NT" &&
     last === "P" &&
     ["2♣", "2♦", "2♥"].includes(response) &&
-    ["2♦", "2♥", "2♠"].includes(rebid)
+    (response === "2♣"
+      ? ["2♦", "2♥", "2♠"].includes(rebid)
+      : response === "2♦"
+        ? rebid === "2♥"
+        : rebid === "2♠")
   ) {
     if (seq.length === 6) {
       const j = suits.indexOf(rebid[1]);

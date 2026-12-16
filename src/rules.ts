@@ -10,7 +10,7 @@ export const bids = Array.from(
 );
 export const label = (x: string) =>
   ({ P: "不叫", X: "加倍", XX: "再加倍" })[x] ??
-  x.replace(/T$/g, x.startsWith("1N") || x.includes("NT") ? "T" : "10");
+  (x.length === 2 && x[1] === "T" && suits.includes(x[0]) ? x[0] + "10" : x);
 export const rank = (c: string) => ranks.indexOf(c[1]);
 export const partner = (p: number) => (p + 2) % 4;
 export const next = (p: number) => (p + 1) % 4;

@@ -95,7 +95,8 @@ function cardTask(name: string, i: number): Task {
     };
   const voided =
     (name === "赢下这一墩" && i === 2) ||
-    ["缺门", "垫牌", "将吃", "超将吃", "保留将牌"].includes(name);
+    (name === "缺门" && i % 3 !== 1) ||
+    ["垫牌", "将吃", "超将吃", "保留将牌"].includes(name);
   const hasTrump = ["将吃", "超将吃", "保留将牌"].includes(name);
   const lead = suits[(i + 1) % 4],
     t = suits[(i + 2) % 4],
@@ -149,10 +150,10 @@ function cardTask(name: string, i: number): Task {
     );
   if (name === "缺门")
     return play(
-      "你缺门了，任选一张合法牌",
-      "没有领出花色时可以打出任何牌。",
-      south[0],
-      legal(s),
+      "能垫牌就垫牌，否则跟最小牌",
+      "没有领出花色时才可以垫其他花色。还有领出花色必须跟。",
+      voided ? south[2] : south[0],
+      voided ? legal(s) : [south[0]],
     );
   if (name === "将吃")
     return play(
@@ -322,7 +323,7 @@ export function taskFor(name: string, i: number): Task {
     if (name === "领出")
       return {
         s: lead,
-        title: "南家首攻，领出 " + label(group.at(-1)!),
+        title: "南家首攻，领出" + group[0][0] + "中最小的牌",
         tip: "每墩第一张称为领出，可以从自己手里任选。这里练习出长套的小牌。",
         kind: "play",
         answer: group.at(-1)!,
@@ -340,7 +341,7 @@ export function taskFor(name: string, i: number): Task {
     for (let j = 0; j < 4; j++) end = step(end, legal(end)[0]);
     return seat(
       end,
-      "根据上墩，点出下一位领出者",
+      "上墩无将，首张为 " + label(end.plays[0].c) + "。点出下一位领出者",
       "无将时，领出花色中最大牌赢墩。赢家领出下一墩。首张为 " +
         label(end.plays[0].c) +
         "。",
@@ -380,7 +381,7 @@ export function taskFor(name: string, i: number): Task {
   if (name === "首攻")
     return seat(
       state,
-      "谁要打出第一张牌？",
+      seats[s.dealer] + "家做庄，谁要打出第一张牌？",
       "首攻是庄家左手方的职责，沿顺时针数一家。",
       next(s.dealer),
     );
@@ -396,14 +397,14 @@ export function taskFor(name: string, i: number): Task {
   if (name === "明手")
     return seat(
       step(state, legal(state)[0]),
-      "首攻后谁要摊开牌，由庄家指挥？",
+      seats[s.dealer] + "家做庄，谁要摊开牌，由庄家指挥？",
       "庄家的搭档是明手，首攻前不能亮牌。",
       partner(s.dealer),
     );
   if (name === "防守")
     return seat(
       state,
-      "除了首攻者，另一位防家是谁？",
+      seats[s.dealer] + "家做庄，除了首攻者，另一位防家是谁？",
       "庄家的两位对手是防家，各自只控制自己。",
       partner(state.turn),
     );

@@ -14,13 +14,13 @@ import {
 import assert from "node:assert/strict";
 const first = +(process.argv[2] ?? 1),
   count = +(process.argv[3] ?? 1000);
-assert(Number.isSafeInteger(first) && Number.isSafeInteger(count) && count > 0);
+assert(Number.isSafeInteger(first) && first>=0 && Number.isSafeInteger(count) && count > 0);
 const begin = performance.now();
 let passed = 0,
   steps = 0;
 for (let seed = first; seed < first + count; seed++) {
   const rng = random(seed),
-    d = deal(seed, rng),
+    d = deal(seed || 16, rng),
     actions: string[] = [];
   try {
     let s = start(d);

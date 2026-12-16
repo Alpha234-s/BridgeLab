@@ -32,7 +32,7 @@ export async function save(book: Book, g?: Game) {
   } finally {
     await persist(book, g);
   }
-  pending = pending.filter(x => x !== write);
+  pending = pending.filter((x) => x !== write);
   if (pending.length) sessionStorage.setItem(key, JSON.stringify(pending));
   else sessionStorage.removeItem(key);
 }
