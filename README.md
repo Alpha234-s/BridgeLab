@@ -1,6 +1,6 @@
 # BridgeLab
 
-简体中文桥牌教学与单人对战。本机运行，免登录。Windows 11 使用 Node.js 24 与 Microsoft Edge，在项目目录用 PowerShell 执行。
+一个面向新手的桥牌教学网站，支持简体中文教学、单人对战与复盘。本机运行，免登录。Windows 11 使用 Node.js 24 与 Microsoft Edge，在项目目录用 PowerShell 执行。
 
 ```powershell
 npm.cmd ci
