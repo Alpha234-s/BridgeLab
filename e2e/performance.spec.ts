@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { load, finish, pick } from "./fixture";
+import { load, finish, pick, resetBackup } from "./fixture";
 import os from "node:os";
 test("本机生产构建性能分布", async ({ browser, baseURL }) => {
   test.setTimeout(150000);
@@ -8,6 +8,7 @@ test("本机生产构建性能分布", async ({ browser, baseURL }) => {
     (stats[key] ??= []).push(...nums);
   };
   for (let i = 0; i < 6; i++) {
+    resetBackup();
     const page = await browser.newPage({
       baseURL,
       viewport: { width: 1440, height: 900 },

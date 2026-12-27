@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { resetBackup } from "./fixture";
+test.beforeEach(resetBackup);
 test("第十一墩的三个选择", async ({ page }) => {
   await page.goto("/");
   await page.getByText("学习桥牌").click();

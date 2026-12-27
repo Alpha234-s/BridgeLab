@@ -53,9 +53,9 @@ import {
   type Contract,
   visible,
   legal,
-} from "./rules";
-import { advise, values } from "./bot";
-import { game, historyOf, role, type Game } from "./model";
+} from "./rules.ts";
+import { advise, values } from "./bot.ts";
+import { game, historyOf, role, type Game } from "./model.ts";
 
 export const chapters = [
   ["座位、搭档与牌张", "座位", "搭档", "花色", "大小"],

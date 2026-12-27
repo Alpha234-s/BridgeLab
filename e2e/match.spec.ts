@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { finish, load, pick } from "./fixture";
+import { finish, load, pick, resetBackup } from "./fixture";
+test.beforeEach(resetBackup);
 test("从竞叫到做庄、结算和分支", async ({ page }) => {
   const s = await load(page, 4);
   await pick(page, "快速出牌");

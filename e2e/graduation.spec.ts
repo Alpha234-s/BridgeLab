@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 import { exam, taskFor, chapters } from "../src/course";
 import { historyOf } from "../src/model";
 import { label } from "../src/rules";
-import { finish, pick } from "./fixture";
+import { finish, pick, resetBackup } from "./fixture";
+test.beforeEach(resetBackup);
 
 test("课程实操、连续独立掌握与毕业", async ({ page }) => {
   test.setTimeout(90000);

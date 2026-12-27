@@ -5,8 +5,8 @@ import {
   controller,
   replay,
   random,
-} from "./rules";
-import { card } from "./bot";
+} from "./rules.ts";
+import { card } from "./bot.ts";
 export type Game = {
   id: string;
   initial: Deal;

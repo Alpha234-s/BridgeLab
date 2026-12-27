@@ -11,6 +11,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
+    env: { BRIDGELAB_E2E: "1" },
     command:
       "npm run preview -- --host 127.0.0.1 --port 4191 --strictPort --bypass-lock",
     url: "http://127.0.0.1:4191",

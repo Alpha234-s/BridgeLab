@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { load, pick } from "./fixture";
+import { load, pick, resetBackup } from "./fixture";
 import { exam } from "../src/course";
 import { legal, label } from "../src/rules";
+test.beforeEach(resetBackup);
 for (const [width, height] of [
   [360, 800],
   [390, 844],

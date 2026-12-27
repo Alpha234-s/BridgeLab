@@ -8,7 +8,7 @@ import {
   HardDrive,
   Club,
 } from "lucide-react";
-import { db, save, recover } from "./store";
+import { backup, backupConflict, initialize, save } from "./store";
 import {
   empty,
   game,
@@ -131,22 +131,29 @@ function App({
   initial,
   records,
   failed,
+  warning = "",
 }: {
   initial: Book;
   records: Game[];
   failed: boolean;
+  warning?: string;
 }) {
   const [book, set] = useState(initial),
     [games, store] = useState(records),
     [error, fail] = useState(failed);
   const current = useRef(book);
+  const [notice, notify] = useState(warning);
   const nav: Nav = (patch, g) => {
     if (current.current !== book) return;
     const updated = { ...book, ...patch };
     current.current = updated;
     set(updated);
     if (g) store((prev) => [g, ...prev.filter((x) => x.id !== g.id)]);
-    save(updated, g).catch(() => fail(true));
+    save(updated, g)
+      .then(() => {
+        if (!failed && notice !== backupConflict) void backup(notify);
+      })
+      .catch(() => fail(true));
     if (updated.page !== book.page) window.scrollTo(0, 0);
   };
   const { page, active, cursor } = book,
@@ -168,7 +175,8 @@ function App({
         </button>
         {page === "home" ? (
           <small>
-            <HardDrive size={15} /> 进度保存在本机
+            <HardDrive size={15} />{" "}
+            {notice || error ? "请检查存档" : "本机自动备份"}
           </small>
         ) : (
           <button className="return" onClick={() => nav({ page: back })}>
@@ -177,6 +185,7 @@ function App({
           </button>
         )}
       </header>
+      {notice && !error && <div role="alert">{notice}</div>}
       {error && (
         <div role="alert">
           本机保存失败。请检查浏览器存储权限或剩余空间，刷新可能丢失进度。
@@ -205,17 +214,13 @@ function App({
 async function boot() {
   const root = createRoot(document.getElementById("root")!);
   try {
-    const d = await db;
-    await recover();
-    const [book, games] = await Promise.all([
-      d.get("book", 1),
-      d.getAll("games"),
-    ]);
+    const { book, games, warning } = await initialize();
     root.render(
       <App
         initial={book ?? empty}
         records={games.sort((a, b) => b.time - a.time)}
         failed={false}
+        warning={warning}
       />,
     );
   } catch {

@@ -1,4 +1,5 @@
 import { type Page, expect } from "@playwright/test";
+import { rmSync } from "node:fs";
 import {
   deal,
   random,
@@ -10,6 +11,10 @@ import {
   type State,
 } from "../src/rules";
 import { decide } from "../src/bot";
+export const testBackup = "test-results/backups/progress.json";
+export function resetBackup() {
+  rmSync(testBackup, { force: true });
+}
 export function fixture(n: number, mode = "标准", actions: string[] = []) {
   return {
     initial: deal(n, random(n)),

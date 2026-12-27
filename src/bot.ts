@@ -9,7 +9,7 @@ import {
   legal,
   label,
   type State,
-} from "./rules";
+} from "./rules.ts";
 export { card };
 type Topic = keyof typeof card.rules;
 export function values(hand: string[]) {
